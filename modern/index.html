@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ramboll Design Explorer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../va3c_source_files/css/SPECTACLES.css">
+<script src="../va3c_source_files/js/libs/jquery-1.9.0.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="../va3c_source_files/js/libs/three.js"></script>
+<script src="../va3c_source_files/js/libs/OrbitControls.js"></script>
+<script src="../va3c_source_files/js/libs/Projector.js"></script>
+<script src="../va3c_source_files/js/libs/SPECTACLES.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #17323b;
+    --muted: #64757b;
+    --line: #dce5e7;
+    --surface: #fff;
+    --canvas: #f2f6f6;
+    --accent: #007b83;
+    --accent-dark: #07515b;
+    --soft-accent: #e5f2f1;
+    --shadow: 0 8px 26px rgba(17, 53, 61, .06);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--canvas); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  button, select { font: inherit; }
+  button, select { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); padding: 8px 10px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px clamp(16px, 3vw, 36px); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(12px); }
+  .brand { display: flex; align-items: baseline; gap: 8px; margin-right: auto; text-decoration: none; border-radius: 4px; }
+  .brand:hover strong, .brand:focus-visible strong { text-decoration: underline; }
+  .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .brand strong { color: var(--accent-dark); font-size: 19px; letter-spacing: -.04em; }
+  .brand span { color: var(--muted); font-size: 13px; }
+  .control { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 650; }
+  .control select { min-width: 120px; color: var(--ink); font-size: 13px; font-weight: 500; }
+  #objective { max-width: 190px; }
+  #count { min-width: 100px; color: var(--accent-dark); font-weight: 700; text-align: right; }
+  #status { display: none; flex-basis: 100%; color: #a33a32; font-size: 13px; }
+  #status.visible { display: block; }
+  main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, .9fr); gap: 16px; max-width: 1680px; margin: 0 auto; padding: 20px clamp(14px, 2.5vw, 32px) 32px; }
+  .charts { display: grid; align-content: start; gap: 16px; min-width: 0; }
+  .card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 0; }
+  .card h2 { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+  .hint { color: var(--muted); font-size: 11px; }
+  .plot { min-height: 300px; }
+  #parcoords { height: 400px; }
+  /* Leave room for the name and unit above Plotly's range label. */
+  #parcoords .axis-title { translate: 0 -32px; }
+  /* Plotly's parallel-coordinates chart draws matching lines on a separate canvas. */
+  #parcoords.has-axis-filter .gl-canvas-focus { filter: url(#matching-line-width); }
+  #scatter { height: 330px; }
+  .plot-scroll { overflow-x: auto; }
+  .analysis-grid { display: grid; gap: 16px; }
+  .axis-code { display: inline-block; border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+  .input-code { color: #07515b; background: #e5f2f1; }
+  .output-code { color: #55348b; background: #f0eafa; }
+  .chart-note { margin: 6px 16px 12px; color: var(--muted); font-size: 12px; }
+  #profile { min-height: 270px; }
+  .axis-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px 0; }
+  .axis-controls .control select { min-width: 105px; }
+  aside { min-width: 0; }
+  .inspector { position: sticky; top: 88px; }
+  .viewer-wrap { position: relative; height: clamp(240px, 32vw, 390px); overflow: hidden; background: #eaf0f0; }
+  .viewer-panel:fullscreen { display: flex; flex-direction: column; background: var(--surface); }
+  .viewer-panel:fullscreen .viewer-wrap { flex: 1; height: auto; }
+  .viewer-controls { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px; }
+  .viewer-controls button { padding: 4px 8px; }
+  .viewer-controls button[aria-pressed="true"] { border-color: var(--accent); background: var(--soft-accent); }
+  .viewer-controls button:disabled { opacity: .5; cursor: default; }
+  #glbViewer, #glbViewer model-viewer { width: 100%; height: 100%; }
+  #glbViewer model-viewer { display: block; }
+  #viewer3d { width: 100%; height: 100%; }
+  #viewer3d canvas { display: block; width: 100%; height: 100%; }
+  .Spectacles_Footer { display: none !important; }
+  .Spectacles_blackout, .Spectacles_loading { z-index: 2; }
+  #modelPreview { display: none; width: 100%; height: 100%; object-fit: contain; }
+  #modelPlaceholder { position: absolute; inset: 0; display: grid; place-items: center; padding: 26px; color: var(--muted); text-align: center; }
+  #modelPlaceholder.hidden { display: none; }
+  #modelStatus { position: absolute; right: 10px; bottom: 10px; z-index: 4; max-width: calc(100% - 20px); border-radius: 6px; background: rgba(255,255,255,.9); padding: 5px 8px; color: var(--muted); font-size: 11px; }
+  .design-summary { padding: 16px; }
+  .design-summary h2 { font-size: 17px; }
+  #designId { margin-top: 3px; color: var(--muted); font-size: 12px; }
+  .metric-group { margin-top: 16px; }
+  .metric-group h3 { margin: 0 0 6px; color: var(--accent-dark); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .metric-table { width: 100%; border-collapse: collapse; }
+  .metric-table td { padding: 6px 0; border-top: 1px solid #edf1f2; vertical-align: top; }
+  .metric-table td:first-child { width: 58%; color: var(--muted); }
+  .metric-table td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; overflow-wrap: anywhere; }
+  .gallery-card { grid-column: 1 / -1; }
+  #gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px 16px 16px; }
+  .thumb { overflow: hidden; border: 2px solid transparent; border-radius: 10px; background: #f7f9f9; cursor: pointer; text-align: left; }
+  .thumb:hover { border-color: #9ac9c8; }
+  .thumb.active { border-color: var(--accent); }
+  .thumb img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #eaf0f0; }
+  .thumb-info { padding: 8px 9px; }
+  .thumb-info strong { display: block; overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .thumb-info span { color: var(--muted); font-size: 11px; }
+  #galleryEmpty { padding: 22px 16px; color: var(--muted); }
+  #hoverPreview { position: fixed; z-index: 50; display: none; width: 220px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: white; box-shadow: 0 12px 35px rgba(13, 45, 54, .22); pointer-events: none; }
+  #hoverPreview img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #edf2f2; }
+  #hoverPreview div { padding: 7px 9px; font-size: 11px; }
+  #hoverPreview strong { display: block; }
+  @media (max-width: 1050px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .inspector { position: static; }
+    .viewer-wrap { height: 360px; }
+  }
+  @media (max-width: 720px) {
+    header { position: static; }
+    .brand { flex-basis: 100%; }
+    #count { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <filter id="matching-line-width" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="wider-alpha"/>
+      <feFlood flood-color="#17323b" flood-opacity=".65" result="outline-color"/>
+      <feComposite in="outline-color" in2="wider-alpha" operator="in" result="outline"/>
+      <feMerge>
+        <feMergeNode in="outline"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+</svg>
+<header>
+  <a class="brand" href="./" title="Back to home page"><strong>Ramboll</strong><span>Design Explorer</span></a>
+  <label class="control">Study
+    <select id="dataset">
+      <option value="../design_explorer_data/LittleRedBox.csv" data-key="little-red-box">Little Red Box</option>
+      <option value="../design_explorer_data/AIA building.csv" data-key="aia-building">AIA Building</option>
+      <option value="../design_explorer_data/TokioMarine/TokioMarine.csv" data-key="tokio-marine">Tokio Marine</option>
+      <option value="../design_explorer_data/TokioMarineFull/data.csv" data-key="tokio-marine">Tokio Marine (2D + 3D)</option>
+    </select>
+  </label>
+  <label class="control">Objective
+    <select id="objective"></select>
+  </label>
+  <label class="control">Direction
+    <select id="direction">
+      <option value="min">Lower is better</option>
+      <option value="max">Higher is better</option>
+    </select>
+  </label>
+  <button id="reset" type="button">Clear filters</button>
+  <span id="count" aria-live="polite"></span>
+  <div id="status" role="status"></div>
+</header>
+
+<main>
+  <section class="charts">
+    <section class="card">
+      <div class="card-head"><h2>Design space</h2><span class="hint">Drag along an axis to filter options</span></div>
+      <div class="plot-scroll"><div id="parcoords" class="plot"></div></div>
+    </section>
+    <div class="analysis-grid">
+      <section class="card">
+        <div class="card-head"><h2>Pairwise trade-off</h2><span class="hint">Click a point to inspect its full profile</span></div>
+        <div class="axis-controls">
+          <label class="control">X <select id="xAxis"></select></label>
+          <label class="control">Y <select id="yAxis"></select></label>
+        </div>
+        <div id="scatter" class="plot"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Metric relationships</h2><span class="hint" id="corrCount"></span></div>
+        <p class="chart-note">Pearson correlation: +1 means metrics rise together, −1 means they move in opposite directions, and 0 means no linear relationship. Correlation does not imply causation. Blank cells have too few matching values or no variation.</p>
+        <div class="plot-scroll"><div id="corr" class="plot"></div></div>
+      </section>
+    </div>
+  </section>
+
+  <aside>
+    <section class="card inspector" id="selected">
+      <div class="card-head"><h2>Option detail</h2><span class="hint">Orbit · zoom · inspect</span></div>
+      <div class="viewer-panel" id="viewerPanel">
+        <div class="viewer-controls" role="group" aria-label="Model view">
+          <button id="view2d" type="button" aria-pressed="false" disabled>2D</button>
+          <button id="view3d" type="button" aria-pressed="false" disabled>3D</button>
+          <button id="fitModel" type="button" disabled>Fit model</button>
+          <button id="fullscreenModel" type="button" disabled>Full screen</button>
+        </div>
+        <div class="viewer-wrap">
+          <div id="viewer3d" hidden></div>
+          <div id="glbViewer" hidden></div>
+          <img id="modelPreview" alt="Preview of the selected design option">
+          <div id="modelPlaceholder">Select an option to view its geometry and performance.</div>
+          <div id="modelStatus" role="status" hidden></div>
+        </div>
+      </div>
+      <div class="design-summary">
+        <h2 id="designTitle">No option selected</h2>
+        <div id="designId"></div>
+        <section class="metric-group" id="profileSection" hidden>
+          <h3>Option profile</h3>
+          <div class="plot-scroll"><div id="profile"></div></div>
+          <p class="hint">Each numeric axis runs from the study minimum (0%) to maximum (100%), independent of filters. Farther out means a larger value, not better performance. Constant values sit at 50%; text inputs are listed below.</p>
+        </section>
+        <div id="selectedBody"></div>
+      </div>
+    </section>
+  </aside>
+
+  <section class="card gallery-card">
+    <div class="card-head"><h2 id="galleryTitle">Design options</h2><span class="hint">Hover for a larger preview · select to inspect</span></div>
+    <div id="gallery"></div>
+    <div id="galleryEmpty" hidden>No options match the current filters.</div>
+  </section>
+</main>
+
+<div id="hoverPreview" role="tooltip"><img alt=""><div></div></div>
+
+<script>
+(() => {
+const GALLERY_MAX = 60;
+const $ = id => document.getElementById(id);
+let rows = [], cols = [], inCols = [], outCols = [];
+let columnRanges = new Map(), axisCodes = new Map();
+let filters = {};
+let pass = [];
+let selected = null;
+let datasetUrl = '';
+let datasetMetadata = {};
+let modelRequestId = 0;
+let spectaclesViewer = null;
+let glbModel = null;
+let viewMode = '2d';
+let modelState = 'idle';
+let modelMessage = '';
+
+const setStatus = message => {
+  $('status').textContent = message;
+  $('status').classList.toggle('visible', Boolean(message));
+};
+
+const activeOption = () => $('dataset').selectedOptions[0];
+const currentObjective = () => $('objective').value || outCols[0];
+const metaFor = column => datasetMetadata.columns?.[column] ?? {};
+
+function labelFor(column) {
+  const custom = metaFor(column).label;
+  if (custom) return custom;
+  return column.replace(/^(in|out):/, '').replace(/\s+\[[^\]]+\]$/, '').trim();
+}
+
+function unitFor(column) {
+  const custom = metaFor(column).unit;
+  if (custom) return custom;
+  return column.match(/\[([^\]]+)\]/)?.[1] ?? '';
+}
+
+function axisLabel(column) {
+  const unit = unitFor(column);
+  return unit ? `${labelFor(column)} (${unit})` : labelFor(column);
+}
+
+const axisColor = column => column.startsWith('in:') ? '#07515b' : '#55348b';
+const escapeLabel = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const axisFont = { family: 'Segoe UI, sans-serif', size: 12 };
+
+function stackedLabel(column) {
+  const type = column.startsWith('in:') ? 'IN' : 'OUT';
+  return [`<b style="color:${axisColor(column)}">${type}</b>`, escapeLabel(labelFor(column)),
+    escapeLabel(unitFor(column))].filter(Boolean).join('<br>');
+}
+
+function axisTitleWidth(font) {
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = `${font.size}px ${font.family}`;
+  return Math.ceil(Math.max(32, ...cols.flatMap(column =>
+    [labelFor(column), unitFor(column)].map(text => measure.measureText(text).width))));
+}
+
+function fitChartWidth(chart) {
+  const renderedWidth = Number(chart.querySelector('.main-svg')?.getAttribute('width'));
+  if (Math.abs(renderedWidth - chart.clientWidth) > 1) return Plotly.Plots.resize(chart);
+}
+
+function axisBadge(column) {
+  const badge = document.createElement('span');
+  badge.className = `axis-code ${column.startsWith('in:') ? 'input-code' : 'output-code'}`;
+  badge.textContent = axisCodes.get(column);
+  return badge;
+}
+
+function formatValue(column, value) {
+  const formatted = Number.isFinite(value)
+    ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)
+    : String(value ?? '—');
+  const unit = unitFor(column);
+  return unit ? `${formatted} ${unit}` : formatted;
+}
+
+function rowName(row, index) {
+  return String(row.Description ?? row.name ?? `Option ${index + 1}`);
+}
+
+function showHover(index, x, y) {
+  const row = rows[index];
+  if (!row?.img) return hideHover();
+  const popup = $('hoverPreview');
+  popup.querySelector('img').src = assetUrl(row.img);
+  const detail = popup.querySelector('div');
+  detail.replaceChildren();
+  const title = document.createElement('strong');
+  title.textContent = rowName(row, index);
+  const metric = document.createElement('span');
+  metric.textContent = `${axisLabel(currentObjective())}: ${formatValue(currentObjective(), row[currentObjective()])}`;
+  detail.append(title, metric);
+  popup.style.display = 'block';
+  const left = Math.min(x + 16, window.innerWidth - 236);
+  const top = Math.min(y + 16, window.innerHeight - 190);
+  popup.style.left = `${Math.max(8, left)}px`;
+  popup.style.top = `${Math.max(8, top)}px`;
+}
+
+function hideHover() {
+  $('hoverPreview').style.display = 'none';
+}
+
+function assetUrl(path) {
+  return new URL(path, new URL(datasetUrl, window.location.href)).href;
+}
+
+async function load(url) {
+  setStatus('');
+  datasetUrl = url;
+  filters = {};
+  selected = null;
+  loadModel(null);
+  const csvResponse = await fetch(url);
+  if (!csvResponse.ok) throw new Error(`Could not load dataset (${csvResponse.status}): ${url}`);
+  const text = await csvResponse.text();
+  const parsed = Papa.parse(text, { header: true, dynamicTyping: true, skipEmptyLines: true });
+  if (parsed.errors.length) throw new Error(`Could not parse dataset: ${parsed.errors[0].message}`);
+  rows = parsed.data;
+  const fields = parsed.meta.fields ?? [];
+  inCols = fields.filter(field => field.startsWith('in:'));
+  outCols = fields.filter(field => field.startsWith('out:'));
+  cols = [...inCols, ...outCols].filter(column => rows.some(row => Number.isFinite(row[column])));
+  if (!rows.length || !cols.length) throw new Error('This dataset has no rows with numeric input or output values.');
+  columnRanges = new Map(cols.map(column => [column, rows.reduce(([min, max], row) =>
+    Number.isFinite(row[column]) ? [Math.min(min, row[column]), Math.max(max, row[column])] : [min, max],
+  [Infinity, -Infinity])]));
+  axisCodes = new Map();
+  for (const [prefix, code] of [['in:', 'IN'], ['out:', 'OUT']]) {
+    cols.filter(column => column.startsWith(prefix)).forEach((column, index) => {
+      axisCodes.set(column, `${code} ${index + 1}`);
+    });
+  }
+
+  const metadataResponse = await fetch('dataset-metadata.json');
+  if (!metadataResponse.ok) throw new Error(`Could not load dataset metadata (${metadataResponse.status}).`);
+  const metadata = await metadataResponse.json();
+  datasetMetadata = metadata.datasets?.[activeOption().dataset.key] ?? {};
+  updateSelectors();
+  drawParcoords();
+  selected = rows.findIndex(row => row.threeD || row.img);
+  if (selected < 0) selected = 0;
+  refresh();
+  select(selected);
+}
+
+function updateSelectors() {
+  for (const id of ['objective', 'xAxis', 'yAxis']) {
+    const select = $(id);
+    select.replaceChildren();
+    const available = id === 'objective' ? outCols : cols;
+    for (const column of available) {
+      const option = document.createElement('option');
+      option.value = column;
+      option.textContent = axisLabel(column);
+      select.append(option);
+    }
+  }
+  $('objective').value = outCols[0] ?? cols[0];
+  $('xAxis').value = inCols[0] ?? cols[0];
+  $('yAxis').value = outCols[0] ?? cols[cols.length - 1];
+}
+
+function drawParcoords() {
+  const titleWidth = axisTitleWidth(axisFont);
+  const dimensions = cols.map(column => ({
+    label: stackedLabel(column),
+    values: rows.map(row => row[column]),
+    range: columnRanges.get(column),
+  }));
+  const spacing = Math.ceil(Math.max(66, titleWidth + 18));
+  const margin = { l: Math.max(50, Math.ceil(titleWidth / 2) + 10), r: Math.max(62, Math.ceil(titleWidth / 2) + 48), t: 76, b: 20 };
+  $('parcoords').style.minWidth = `${Math.max(360, margin.l + margin.r + (cols.length - 1) * spacing)}px`;
+  const objective = currentObjective();
+  Plotly.newPlot('parcoords', [{
+    type: 'parcoords',
+    line: { color: rows.map(row => row[objective]), colorscale: 'Viridis', showscale: true },
+    labelfont: axisFont,
+    dimensions,
+  }], { margin, height: 400, paper_bgcolor: 'white' }, { responsive: true, displayModeBar: false });
+
+  $('parcoords').on('plotly_restyle', event => {
+    let changed = false;
+    for (const [key, value] of Object.entries(event[0])) {
+      const match = key.match(/^dimensions\[(\d+)\]\.constraintrange$/);
+      if (!match) continue;
+      filters[match[1]] = toRanges(value);
+      changed = true;
+    }
+    if (changed) refresh();
+  });
+}
+
+function toRanges(value) {
+  if (value == null || value[0] == null) return null;
+  while (Array.isArray(value[0]) && Array.isArray(value[0][0])) value = value[0];
+  return Array.isArray(value[0]) ? value : [value];
+}
+
+function computeMask() {
+  const active = Object.entries(filters).filter(([, ranges]) => ranges?.length);
+  $('parcoords').classList.toggle('has-axis-filter', active.length > 0);
+  pass = rows.map(row => active.every(([index, ranges]) =>
+    ranges.some(([low, high]) => row[cols[index]] >= low && row[cols[index]] <= high)));
+}
+
+function refresh() {
+  computeMask();
+  $('count').textContent = `${pass.filter(Boolean).length} / ${rows.length} options`;
+  drawScatter();
+  drawCorr();
+  drawGallery();
+  drawSelected();
+}
+
+function drawScatter() {
+  const x = $('xAxis').value, y = $('yAxis').value, objective = currentObjective();
+  const on = rows.map((_, index) => index).filter(index => pass[index]);
+  const off = rows.map((_, index) => index).filter(index => !pass[index]);
+  const points = (list, marker, name) => ({
+    type: 'scattergl', mode: 'markers', name, hoverinfo: 'text',
+    x: list.map(index => rows[index][x]), y: list.map(index => rows[index][y]),
+    customdata: list, marker,
+    text: list.map(index => `${rowName(rows[index], index)}<br>${axisLabel(objective)}: ${formatValue(objective, rows[index][objective])}`),
+  });
+  const values = rows.map(row => row[objective]);
+  const traces = [
+    points(off, { color: '#cbd4d6', size: 6 }, 'Filtered out'),
+    points(on, { color: on.map(index => rows[index][objective]), colorscale: 'Viridis', size: 9, cmin: Math.min(...values), cmax: Math.max(...values) }, 'In filter'),
+  ];
+  if (selected != null) {
+    traces.push({
+      type: 'scattergl', mode: 'markers', x: [rows[selected][x]], y: [rows[selected][y]],
+      hoverinfo: 'skip', showlegend: false,
+      marker: { symbol: 'circle-open', size: 18, line: { color: '#d34a36', width: 3 } },
+    });
+  }
+  Plotly.react('scatter', traces, {
+    margin: { l: 62, r: 12, t: 10, b: 54 }, height: 330, showlegend: false, paper_bgcolor: 'white',
+    xaxis: { title: axisLabel(x), gridcolor: '#edf1f2', zerolinecolor: '#dce5e7' },
+    yaxis: { title: axisLabel(y), gridcolor: '#edf1f2', zerolinecolor: '#dce5e7' },
+  }, { responsive: true, displayModeBar: false });
+  const el = $('scatter');
+  el.removeAllListeners?.('plotly_click');
+  el.removeAllListeners?.('plotly_hover');
+  el.removeAllListeners?.('plotly_unhover');
+  el.on('plotly_click', event => select(event.points[0].customdata));
+  el.on('plotly_hover', event => {
+    const point = event.points[0];
+    showHover(point.customdata, event.event?.clientX ?? 24, event.event?.clientY ?? 100);
+  });
+  el.on('plotly_unhover', hideHover);
+}
+
+function pearson(a, b) {
+  const count = a.length;
+  if (count < 3) return NaN;
+  const meanA = a.reduce((sum, value) => sum + value, 0) / count;
+  const meanB = b.reduce((sum, value) => sum + value, 0) / count;
+  let covariance = 0, varianceA = 0, varianceB = 0;
+  for (let index = 0; index < count; index++) {
+    const deltaA = a[index] - meanA, deltaB = b[index] - meanB;
+    covariance += deltaA * deltaB;
+    varianceA += deltaA * deltaA;
+    varianceB += deltaB * deltaB;
+  }
+  return varianceA && varianceB ? covariance / Math.sqrt(varianceA * varianceB) : NaN;
+}
+
+function drawCorr() {
+  const subset = rows.filter((_, index) => pass[index]);
+  $('corrCount').textContent = `${subset.length} filtered options`;
+  const names = cols.map(column => axisCodes.get(column));
+  const tickfont = { ...axisFont, size: 11 };
+  const titleWidth = axisTitleWidth(tickfont);
+  const ticks = { tickmode: 'array', tickvals: names, ticktext: cols.map(stackedLabel), tickfont };
+  const pairs = cols.map(first => cols.map(second => subset.filter(row =>
+    Number.isFinite(row[first]) && Number.isFinite(row[second]))));
+  const z = pairs.map((line, i) => line.map((matching, j) => {
+    const r = pearson(matching.map(row => row[cols[i]]), matching.map(row => row[cols[j]]));
+    return Number.isFinite(r) ? r : null;
+  }));
+  const margin = { l: titleWidth + 18, r: 58, t: 10, b: 62 };
+  $('corr').style.minWidth = `${cols.length * (titleWidth + 12) + margin.l + margin.r}px`;
+  const height = Math.max(300, cols.length * 50 + margin.t + margin.b);
+  $('corr').style.height = `${height}px`;
+  Plotly.react('corr', [{
+    type: 'heatmap', x: names, y: names, z, zmin: -1, zmax: 1, colorscale: 'RdBu',
+    reversescale: true, texttemplate: '%{z:.2f}', textfont: { size: 10 },
+    colorbar: { title: 'r', tickvals: [-1, 0, 1], thickness: 12 },
+    customdata: pairs.map((line, i) => line.map((matching, j) =>
+      [axisLabel(cols[i]), axisLabel(cols[j]), matching.length])),
+    hovertemplate: '%{customdata[0]}<br>%{customdata[1]}<br>r = %{z:.2f} (%{customdata[2]} options)<extra></extra>',
+    hoverongaps: false,
+  }], {
+    margin, height, paper_bgcolor: 'white',
+    yaxis: { ...ticks, autorange: 'reversed' }, xaxis: { ...ticks, tickangle: 0 },
+  }, { responsive: true, displayModeBar: false }).then(fitChartWidth);
+}
+
+function drawGallery() {
+  const objective = currentObjective();
+  const direction = $('direction').value === 'min' ? 1 : -1;
+  const indices = rows.map((_, index) => index).filter(index => pass[index])
+    .sort((a, b) => direction * (rows[a][objective] - rows[b][objective]))
+    .slice(0, GALLERY_MAX);
+  $('galleryTitle').textContent = `${indices.length} options · ranked by ${axisLabel(objective)} (${direction === 1 ? 'low to high' : 'high to low'})`;
+  const gallery = $('gallery');
+  gallery.replaceChildren();
+  $('galleryEmpty').hidden = indices.length > 0;
+  for (const index of indices) {
+    const row = rows[index];
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `thumb${index === selected ? ' active' : ''}`;
+    card.setAttribute('aria-label', `Inspect ${rowName(row, index)}`);
+    if (row.img) {
+      const image = document.createElement('img');
+      image.loading = 'lazy';
+      image.src = assetUrl(row.img);
+      image.alt = `Preview of ${rowName(row, index)}`;
+      card.append(image);
+    }
+    const info = document.createElement('div');
+    info.className = 'thumb-info';
+    const title = document.createElement('strong');
+    title.textContent = rowName(row, index);
+    const metric = document.createElement('span');
+    metric.textContent = `${axisLabel(objective)}: ${formatValue(objective, row[objective])}`;
+    info.append(title, metric);
+    card.append(info);
+    card.onclick = () => select(index);
+    card.onmouseenter = event => {
+      const bounds = card.getBoundingClientRect();
+      showHover(index, event.clientX || bounds.left, event.clientY || bounds.top);
+    };
+    card.onmouseleave = hideHover;
+    gallery.append(card);
+  }
+}
+
+function appendMetricTable(parent, title, columns, row) {
+  if (!columns.length) return;
+  const group = document.createElement('section');
+  group.className = 'metric-group';
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const table = document.createElement('table');
+  table.className = 'metric-table';
+  for (const column of columns) {
+    const tr = table.insertRow();
+    const name = tr.insertCell();
+    if (axisCodes.has(column)) name.append(axisBadge(column), ' ');
+    name.append(axisLabel(column));
+    tr.insertCell().textContent = formatValue(column, row[column]);
+  }
+  group.append(heading, table);
+  parent.append(group);
+}
+
+function drawProfile(row) {
+  $('profileSection').hidden = !row;
+  if (!row) return;
+  const spokes = cols.length >= 3 ? [...cols, cols[0]] : cols;
+  const values = spokes.map(column => {
+    const [min, max] = columnRanges.get(column);
+    const value = row[column];
+    if (!Number.isFinite(value)) return null;
+    return max === min ? 50 : 100 * (value - min) / (max - min);
+  });
+  const theta = spokes.map(column => axisCodes.get(column));
+  const traces = [{
+    type: 'scatterpolar', mode: cols.length >= 3 ? 'lines+markers' : 'markers',
+    fill: cols.length >= 3 && values.every(value => value !== null) ? 'toself' : 'none',
+    theta, r: values,
+    marker: { size: 7, color: spokes.map(axisColor) },
+    line: { color: '#64757b' },
+    fillcolor: 'rgba(100,117,123,.17)',
+    customdata: spokes.map(column => [labelFor(column), formatValue(column, row[column])]),
+    hovertemplate: '%{customdata[0]}: %{customdata[1]}<br>%{r:.0f}% of study range<extra></extra>',
+  }];
+  for (const prefix of ['in:', 'out:']) {
+    const segments = { type: 'scatterpolar', mode: 'lines', theta: [], r: [],
+      line: { color: axisColor(prefix), width: 2 }, hoverinfo: 'skip' };
+    for (let i = 1; i < spokes.length; i++) {
+      if (spokes[i - 1].startsWith(prefix) && spokes[i].startsWith(prefix)) {
+        segments.theta.push(theta[i - 1], theta[i], null);
+        segments.r.push(values[i - 1], values[i], null);
+      }
+    }
+    if (segments.r.length) traces.push(segments);
+  }
+  const tickfont = { ...axisFont, size: 11 };
+  const side = axisTitleWidth(tickfont) + 10;
+  const diameter = cols.length > 9 ? 360 : 240;
+  const height = diameter + 104;
+  $('profile').style.minWidth = `${diameter + 2 * side}px`;
+  $('profile').style.height = `${height}px`;
+  Plotly.react('profile', traces, {
+    height, margin: { l: side, r: side, t: 52, b: 52 }, showlegend: false,
+    polar: { angularaxis: { type: 'category', direction: 'clockwise', categoryorder: 'array',
+      categoryarray: cols.map(column => axisCodes.get(column)),
+      tickmode: 'array', tickvals: cols.map((_, index) => index), ticktext: cols.map(stackedLabel), tickfont },
+      radialaxis: { range: [0, 100], tickvals: [25, 50, 75, 100], ticksuffix: '%', tickfont: { size: 9 } } },
+  }, { responsive: true, displayModeBar: false }).then(fitChartWidth);
+}
+
+function drawSelected() {
+  const row = selected == null ? null : rows[selected];
+  const body = $('selectedBody');
+  body.replaceChildren();
+  drawProfile(row);
+  if (!row) {
+    $('designTitle').textContent = 'No option selected';
+    $('designId').textContent = '';
+    return;
+  }
+  $('designTitle').textContent = rowName(row, selected);
+  $('designId').textContent = datasetMetadata.description ?? activeOption().textContent;
+  appendMetricTable(body, 'Inputs', inCols, row);
+  appendMetricTable(body, 'Performance', outCols, row);
+}
+
+function updateModelView() {
+  const row = rows[selected];
+  const show3d = viewMode === '3d' && modelState === 'ready';
+  const showImage = !show3d && Boolean(row?.img);
+  $('viewer3d').hidden = !(show3d && !glbModel);
+  $('glbViewer').hidden = !(show3d && glbModel);
+  $('modelPreview').style.display = showImage ? 'block' : 'none';
+  $('modelPlaceholder').classList.toggle('hidden', show3d || showImage);
+  $('modelPlaceholder').textContent = !row ? 'Select an option to view its geometry and performance.'
+    : modelState === 'loading' ? 'Loading 3D geometry…' : 'No preview is available for this option.';
+  $('modelStatus').textContent = modelMessage;
+  $('modelStatus').hidden = !modelMessage;
+  $('view2d').disabled = !row?.img;
+  $('view3d').disabled = modelState !== 'ready';
+  $('view2d').setAttribute('aria-pressed', showImage);
+  $('view3d').setAttribute('aria-pressed', show3d);
+  $('fitModel').disabled = !show3d;
+  $('fullscreenModel').disabled = !(show3d || showImage) && !document.fullscreenElement;
+}
+
+async function loadModel(row) {
+  const requestId = ++modelRequestId;
+  $('glbViewer').replaceChildren();
+  glbModel = null;
+  viewMode = row?.threeD ? '3d' : '2d';
+  modelState = row?.threeD ? 'loading' : 'idle';
+  modelMessage = row?.threeD ? 'Loading 3D geometry…' : '';
+  if (row?.img) $('modelPreview').src = assetUrl(row.img);
+  else $('modelPreview').removeAttribute('src');
+  updateModelView();
+  if (!row?.threeD) return;
+  try {
+    const url = new URL(assetUrl(row.threeD));
+    if (/\.gl(?:b|tf)$/i.test(url.pathname)) {
+      try {
+        await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js');
+      } catch (error) {
+        throw new Error('Could not load the web 3D viewer.', { cause: error });
+      }
+      if (requestId !== modelRequestId) return;
+      glbModel = document.createElement('model-viewer');
+      glbModel.setAttribute('alt', `3D model of ${rowName(row, selected)}`);
+      glbModel.setAttribute('camera-controls', '');
+      glbModel.setAttribute('touch-action', 'pan-y');
+      glbModel.setAttribute('loading', 'eager');
+      const loaded = new Promise((resolve, reject) => {
+        glbModel.addEventListener('load', resolve, { once: true });
+        glbModel.addEventListener('error', () => reject(new Error('Could not open the glTF model. Check the file and its URL.')), { once: true });
+      });
+      $('glbViewer').append(glbModel);
+      glbModel.src = url.href;
+      await loaded;
+    } else {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Model request failed (${response.status}).`);
+      const model = await response.json();
+      if (requestId !== modelRequestId) return;
+      $('viewer3d').hidden = false;
+      if (spectaclesViewer) {
+        spectaclesViewer.loadNewModel(model);
+        spectaclesViewer.zoomExtents();
+        spectaclesViewer.views.storeDefaultView();
+      } else {
+        spectaclesViewer = new SPECTACLES(window.jQuery('#viewer3d'), model, viewer => {
+          viewer.setBackgroundColor(0xeaf0f0);
+        });
+      }
+    }
+    if (requestId !== modelRequestId) return;
+    modelState = 'ready';
+    modelMessage = '';
+  } catch (error) {
+    if (requestId !== modelRequestId) return;
+    modelState = 'error';
+    modelMessage = `3D model unavailable: ${error.message}`;
+  }
+  updateModelView();
+}
+
+function select(index) {
+  selected = index;
+  drawScatter();
+  drawGallery();
+  drawSelected();
+  loadModel(rows[index]);
+}
+
+if (window.location.protocol === 'file:') {
+  setStatus('This app needs a local web server. From the repository root, run: python -m http.server 9527 --bind 127.0.0.1. Then open http://127.0.0.1:9527/modern/ in your browser.');
+  for (const id of ['dataset', 'objective', 'direction', 'xAxis', 'yAxis', 'reset']) {
+    $(id).disabled = true;
+  }
+  return;
+}
+
+$('view2d').onclick = () => { viewMode = '2d'; updateModelView(); };
+$('view3d').onclick = () => { viewMode = '3d'; updateModelView(); };
+$('fitModel').onclick = async () => {
+  if (glbModel) {
+    const model = glbModel;
+    model.cameraOrbit = '0deg 75deg 105%';
+    model.cameraTarget = 'auto auto auto';
+    model.fieldOfView = 'auto';
+    await model.updateComplete;
+    if (model === glbModel) model.jumpCameraToGoal();
+  } else {
+    spectaclesViewer.zoomExtents();
+  }
+};
+$('fullscreenModel').onclick = async () => {
+  try {
+    if (document.fullscreenElement === $('viewerPanel')) await document.exitFullscreen();
+    else await $('viewerPanel').requestFullscreen();
+  } catch (error) {
+    modelMessage = `Could not change fullscreen view: ${error.message}`;
+    updateModelView();
+  }
+};
+document.addEventListener('fullscreenchange', () => {
+  $('fullscreenModel').textContent = document.fullscreenElement === $('viewerPanel') ? 'Exit full screen' : 'Full screen';
+  updateModelView();
+});
+new ResizeObserver(() => {
+  const viewer = $('viewer3d');
+  if (!spectaclesViewer || viewer.hidden || !viewer.clientHeight) return;
+  spectaclesViewer.renderer.setSize(viewer.clientWidth, viewer.clientHeight);
+  spectaclesViewer.camera.aspect = viewer.clientWidth / viewer.clientHeight;
+  spectaclesViewer.camera.updateProjectionMatrix();
+}).observe($('viewer3d'));
+
+$('dataset').onchange = async event => {
+  try {
+    await load(event.target.value);
+  } catch (error) {
+    setStatus(error.message);
+  }
+};
+$('objective').onchange = () => {
+  Plotly.restyle('parcoords', { 'line.color': [rows.map(row => row[currentObjective()])] });
+  refresh();
+};
+$('direction').onchange = drawGallery;
+$('xAxis').onchange = $('yAxis').onchange = drawScatter;
+$('reset').onclick = () => {
+  filters = {};
+  drawParcoords();
+  refresh();
+};
+
+load($('dataset').value).catch(error => setStatus(error.message));
+})();
+</script>
+</body>
+</html>

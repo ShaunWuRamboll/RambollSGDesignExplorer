@@ -1,0 +1,97 @@
+in:Column Density Option,in:Column Thickness [cm],in:Beam Depth [cm],in:Floorplate Thickness [cm],in:Core Eccentricity [mm],in:Core Orientation,out:Weight [ton],out:Max Displacement [cm],img,threeD
+2,60,60,20,2000,Center,15071,19,images/option-001.png,models/option-001.glb
+3,60,60,20,2000,Center,14546,21,images/option-002.png,models/option-002.glb
+2,80,60,20,2000,Center,17021,16,images/option-003.png,models/option-003.glb
+3,80,60,20,2000,Center,16227,19,images/option-004.png,models/option-004.glb
+2,60,80,20,2000,Center,15396,15,images/option-005.png,models/option-005.glb
+3,60,80,20,2000,Center,14832,16,images/option-006.png,models/option-006.glb
+2,80,80,20,2000,Center,17346,11,images/option-007.png,models/option-007.glb
+3,80,80,20,2000,Center,16512,13,images/option-008.png,models/option-008.glb
+2,60,60,40,2000,Center,23652,21,images/option-009.png,models/option-009.glb
+3,60,60,40,2000,Center,23140,19,images/option-010.png,models/option-010.glb
+2,80,60,40,2000,Center,25601,12,images/option-011.png,models/option-011.glb
+3,80,60,40,2000,Center,24820,12,images/option-012.png,models/option-012.glb
+2,60,80,40,2000,Center,23977,21,images/option-013.png,models/option-013.glb
+3,60,80,40,2000,Center,23426,18,images/option-014.png,models/option-014.glb
+2,80,80,40,2000,Center,25927,11,images/option-015.png,models/option-015.glb
+3,80,80,40,2000,Center,25106,11,images/option-016.png,models/option-016.glb
+2,60,60,20,4000,Center,15071,19,images/option-017.png,models/option-017.glb
+3,60,60,20,4000,Center,14546,21,images/option-018.png,models/option-018.glb
+2,80,60,20,4000,Center,17021,16,images/option-019.png,models/option-019.glb
+3,80,60,20,4000,Center,16227,19,images/option-020.png,models/option-020.glb
+2,60,80,20,4000,Center,15396,15,images/option-021.png,models/option-021.glb
+3,60,80,20,4000,Center,14832,16,images/option-022.png,models/option-022.glb
+2,80,80,20,4000,Center,17346,11,images/option-023.png,models/option-023.glb
+3,80,80,20,4000,Center,16512,13,images/option-024.png,models/option-024.glb
+2,60,60,40,4000,Center,23652,21,images/option-025.png,models/option-025.glb
+3,60,60,40,4000,Center,23140,19,images/option-026.png,models/option-026.glb
+2,80,60,40,4000,Center,25601,12,images/option-027.png,models/option-027.glb
+3,80,60,40,4000,Center,24820,12,images/option-028.png,models/option-028.glb
+2,60,80,40,4000,Center,23977,21,images/option-029.png,models/option-029.glb
+3,60,80,40,4000,Center,23426,18,images/option-030.png,models/option-030.glb
+2,80,80,40,4000,Center,25927,11,images/option-031.png,models/option-031.glb
+3,80,80,40,4000,Center,25106,11,images/option-032.png,models/option-032.glb
+2,60,60,20,2000,North Wing,15061,20,images/option-033.png,models/option-033.glb
+3,60,60,20,2000,North Wing,14537,23,images/option-034.png,models/option-034.glb
+2,80,60,20,2000,North Wing,17011,17,images/option-035.png,models/option-035.glb
+3,80,60,20,2000,North Wing,16217,20,images/option-036.png,models/option-036.glb
+2,60,80,20,2000,North Wing,15386,17,images/option-037.png,models/option-037.glb
+3,60,80,20,2000,North Wing,14823,17,images/option-038.png,models/option-038.glb
+2,80,80,20,2000,North Wing,17336,12,images/option-039.png,models/option-039.glb
+3,80,80,20,2000,North Wing,16503,14,images/option-040.png,models/option-040.glb
+2,60,60,40,2000,North Wing,23642,21,images/option-041.png,models/option-041.glb
+3,60,60,40,2000,North Wing,23131,19,images/option-042.png,models/option-042.glb
+2,80,60,40,2000,North Wing,25592,12,images/option-043.png,models/option-043.glb
+3,80,60,40,2000,North Wing,24811,12,images/option-044.png,models/option-044.glb
+2,60,80,40,2000,North Wing,23967,21,images/option-045.png,models/option-045.glb
+3,60,80,40,2000,North Wing,23416,18,images/option-046.png,models/option-046.glb
+2,80,80,40,2000,North Wing,25917,11,images/option-047.png,models/option-047.glb
+3,80,80,40,2000,North Wing,25097,11,images/option-048.png,models/option-048.glb
+2,60,60,20,4000,North Wing,15068,24,images/option-049.png,models/option-049.glb
+3,60,60,20,4000,North Wing,14544,25,images/option-050.png,models/option-050.glb
+2,80,60,20,4000,North Wing,17018,18,images/option-051.png,models/option-051.glb
+3,80,60,20,4000,North Wing,16224,20,images/option-052.png,models/option-052.glb
+2,60,80,20,4000,North Wing,15393,22,images/option-053.png,models/option-053.glb
+3,60,80,20,4000,North Wing,14829,21,images/option-054.png,models/option-054.glb
+2,80,80,20,4000,North Wing,17343,13,images/option-055.png,models/option-055.glb
+3,80,80,20,4000,North Wing,16510,14,images/option-056.png,models/option-056.glb
+2,60,60,40,4000,North Wing,23649,25,images/option-057.png,models/option-057.glb
+3,60,60,40,4000,North Wing,23137,23,images/option-058.png,models/option-058.glb
+2,80,60,40,4000,North Wing,25599,14,images/option-059.png,models/option-059.glb
+3,80,60,40,4000,North Wing,24818,13,images/option-060.png,models/option-060.glb
+2,60,80,40,4000,North Wing,23974,26,images/option-061.png,models/option-061.glb
+3,60,80,40,4000,North Wing,23423,23,images/option-062.png,models/option-062.glb
+2,80,80,40,4000,North Wing,25924,13,images/option-063.png,models/option-063.glb
+3,80,80,40,4000,North Wing,25103,12,images/option-064.png,models/option-064.glb
+2,60,60,20,2000,South Wing,15061,21,images/option-065.png,models/option-065.glb
+3,60,60,20,2000,South Wing,14537,24,images/option-066.png,models/option-066.glb
+2,80,60,20,2000,South Wing,17011,18,images/option-067.png,models/option-067.glb
+3,80,60,20,2000,South Wing,16217,21,images/option-068.png,models/option-068.glb
+2,60,80,20,2000,South Wing,15386,16,images/option-069.png,models/option-069.glb
+3,60,80,20,2000,South Wing,14823,17,images/option-070.png,models/option-070.glb
+2,80,80,20,2000,South Wing,17336,12,images/option-071.png,models/option-071.glb
+3,80,80,20,2000,South Wing,16503,14,images/option-072.png,models/option-072.glb
+2,60,60,40,2000,South Wing,23642,21,images/option-073.png,models/option-073.glb
+3,60,60,40,2000,South Wing,23131,19,images/option-074.png,models/option-074.glb
+2,80,60,40,2000,South Wing,25592,13,images/option-075.png,models/option-075.glb
+3,80,60,40,2000,South Wing,24811,13,images/option-076.png,models/option-076.glb
+2,60,80,40,2000,South Wing,23967,20,images/option-077.png,models/option-077.glb
+3,60,80,40,2000,South Wing,23416,18,images/option-078.png,models/option-078.glb
+2,80,80,40,2000,South Wing,25917,12,images/option-079.png,models/option-079.glb
+3,80,80,40,2000,South Wing,25097,12,images/option-080.png,models/option-080.glb
+2,60,60,20,4000,South Wing,15060,19,images/option-081.png,models/option-081.glb
+3,60,60,20,4000,South Wing,14536,23,images/option-082.png,models/option-082.glb
+2,80,60,20,4000,South Wing,17010,17,images/option-083.png,models/option-083.glb
+3,80,60,20,4000,South Wing,16216,21,images/option-084.png,models/option-084.glb
+2,60,80,20,4000,South Wing,15385,14,images/option-085.png,models/option-085.glb
+3,60,80,20,4000,South Wing,14821,16,images/option-086.png,models/option-086.glb
+2,80,80,20,4000,South Wing,17335,12,images/option-087.png,models/option-087.glb
+3,80,80,20,4000,South Wing,16502,14,images/option-088.png,models/option-088.glb
+2,60,60,40,4000,South Wing,23641,17,images/option-089.png,models/option-089.glb
+3,60,60,40,4000,South Wing,23129,16,images/option-090.png,models/option-090.glb
+2,80,60,40,4000,South Wing,25591,12,images/option-091.png,models/option-091.glb
+3,80,60,40,4000,South Wing,24810,12,images/option-092.png,models/option-092.glb
+2,60,80,40,4000,South Wing,23966,16,images/option-093.png,models/option-093.glb
+3,60,80,40,4000,South Wing,23415,15,images/option-094.png,models/option-094.glb
+2,80,80,40,4000,South Wing,25916,11,images/option-095.png,models/option-095.glb
+3,80,80,40,4000,South Wing,25095,11,images/option-096.png,models/option-096.glb

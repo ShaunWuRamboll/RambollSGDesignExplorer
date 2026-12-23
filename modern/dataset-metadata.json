@@ -1,0 +1,46 @@
+{
+  "datasets": {
+    "little-red-box": {
+      "description": "A simple massing study. Dimensions are expressed in model units.",
+      "columns": {
+        "in:width": { "label": "Width", "unit": "model units" },
+        "in:length": { "label": "Length", "unit": "model units" },
+        "in:height": { "label": "Height", "unit": "model units" },
+        "out:surfaceArea": { "label": "Surface area", "unit": "model units^2" },
+        "out:volume": { "label": "Volume", "unit": "model units^3" },
+        "out:edgeLength": { "label": "Total edge length", "unit": "model units" }
+      }
+    },
+    "aia-building": {
+      "description": "AIA building massing and performance study.",
+      "columns": {
+        "in:Elevator Width": { "label": "Elevator width" },
+        "in:Elevator Length": { "label": "Elevator length" },
+        "in:Module Width": { "label": "Module width" },
+        "in:Module Length": { "label": "Module length" },
+        "in:Floor Height": { "label": "Floor height" },
+        "in:Length Shift": { "label": "Length shift" },
+        "in:Width Shift": { "label": "Width shift" },
+        "in:Glass Type": { "label": "Glass type" },
+        "in:Solid Wall Amount": { "label": "Solid wall amount" },
+        "out:Total SF": { "label": "Total floor area", "unit": "sq ft" },
+        "out:Total Steel Tonnage": { "label": "Steel tonnage", "unit": "ton" },
+        "out:Total EE": { "label": "Total EE" },
+        "out:Amount Glazed": { "label": "Amount glazed" }
+      }
+    },
+    "tokio-marine": {
+      "description": "Tokio Marine structural design study.",
+      "columns": {
+        "in:Column Density Option": { "label": "Column density option" },
+        "in:Column Thickness [cm]": { "label": "Column thickness" },
+        "in:Beam Depth [cm]": { "label": "Beam depth" },
+        "in:Floorplate Thickness [cm]": { "label": "Floorplate thickness" },
+        "in:Core Eccentricity [mm]": { "label": "Core eccentricity" },
+        "in:Core Orientation": { "label": "Core orientation" },
+        "out:Weight [ton]": { "label": "Structural weight" },
+        "out:Max Displacement [cm]": { "label": "Maximum displacement" }
+      }
+    }
+  }
+}
